@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Demography Lab 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --input-bg: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        /* Основний контейнер "Скло" */
+        .glass-card {
+            background: var(--glass-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 950px;
+            padding: 40px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 2rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-light);
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Секція швидких кнопок */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn-view { background: #e0f2fe; color: #0369a1; }
+        .btn-view:hover { background: #bae6fd; transform: translateY(-2px); }
+
+        .btn-add { background: #dcfce7; color: #15803d; }
+        .btn-add:hover { background: #bbf7d0; transform: translateY(-2px); }
+
+        .btn-del { background: #fee2e2; color: #b91c1c; }
+        .btn-del:hover { background: #fecaca; transform: translateY(-2px); }
+
+        .btn-icon { font-size: 1.5rem; margin-bottom: 5px; }
+
+        /* Консоль */
+        .console-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .console-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: var(--accent-blue);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #1e1e1e; /* Темна тема для коду */
+            color: #d4d4d4;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            resize: vertical;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--accent-blue);
+        }
+
+        .run-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: var(--text-dark);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .run-button:hover {
+            background: black;
+        }
+
+        /* Повідомлення */
+        .status-msg {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .success { background: #dcfce7; color: #166534; border-left: 5px solid #166534; }
+        .error { background: #fee2e2; color: #991b1b; border-left: 5px solid #991b1b; }
+
+        /* Таблиця */
+        .table-container {
+            margin-top: 30px;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f9fafb;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.9rem;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f9fafb; }
+
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <div class="header">
+        <h1>Demography Data Center</h1>
+        <p>Lab Work #3 • Variant 7: Region / Oblast / Settlement</p>
+    </div>
+
+    <div class="controls-grid">
+        <button class="btn-action btn-view" onclick="setCommand('SELECT * FROM demography')">
+            <span class="btn-icon">👁️</span>
+            <span>Всі записи</span>
+        </button>
+
+        <button class="btn-action btn-add" onclick="setCommand(`insert demography (region='North', oblast='Chernihivska', settlement='Chernihiv')`)">
+            <span class="btn-icon">✚</span>
+            <span>Додати (INSERT)</span>
+        </button>
+
+        <button class="btn-action btn-del" onclick="setCommand(`delete demography (id='1')`)">
+            <span class="btn-icon">🗑️</span>
+            <span>Видалити (DELETE)</span>
+        </button>
+    </div>
+
+    <form action="/execute" method="post">
+        <div class="console-wrapper">
+            <span class="console-label">SQL TERMINAL</span>
+            <textarea id="cmdInput" name="command" th:text="${lastCommand}" placeholder="> Ready for input..." required></textarea>
+        </div>
+
+        <button type="submit" class="run-button">
+            <span>▶</span> RUN COMMAND
+        </button>
+    </form>
+
+    <div th:if="${error}" class="status-msg error">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div th:if="${successMessage}" class="status-msg success">
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div th:if="${result}">
+        <h3 style="margin-top: 30px; font-weight: 600; color: var(--text-dark);">Query Result:</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th th:each="header : ${result[0].keySet()}" th:text="${header}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${result}">
+                    <td th:each="entry : ${row.values()}" th:text="${entry}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setCommand(text) {
+        document.getElementById('cmdInput').value = text;
+    }
+</script>
+</body>
+</html>

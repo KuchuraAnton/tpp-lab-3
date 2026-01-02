@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 3 SQL Executor</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+        .error { color: red; background: #fee; padding: 10px; border: 1px solid red; margin: 10px 0; }
+        .success { color: green; background: #efe; padding: 10px; border: 1px solid green; margin: 10px 0; }
+        textarea { width: 100%; height: 100px; font-family: monospace; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { background: #eee; }
+    </style>
+</head>
+<body>
+
+<h1>Лабораторна робота №3</h1>
+<p>Введіть SQL запит (або команду для парсингу в другій частині):</p>
+
+<form action="/execute" method="post">
+    <textarea name="command" placeholder="SELECT * FROM worker"></textarea><br><br>
+    <button type="submit">Виконати</button>
+</form>
+
+<div th:if="${error}" class="error">
+    <b>Помилка:</b> <span th:text="${error}"></span>
+</div>
+
+<div th:if="${message}" class="success">
+    <span th:text="${message}"></span>
+</div>
+
+<div th:if="${result} and ${!result.empty}">
+    <h3>Результат:</h3>
+    <table>
+        <thead>
+        <tr>
+            <th th:each="entry : ${result[0]}" th:text="${entry.key}">Column</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${result}">
+            <td th:each="entry : ${row}" th:text="${entry.value}">Value</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
